@@ -21,7 +21,7 @@ func main() {
     problem := &problems.GraphProblem{
         Initial: problems.GraphState{Label: "A"},
         Goal:    problems.GraphState{Label: "E"},
-        Edges:   edges,
+        Edges:   problems.NewUnweightedGraph(edges),
     }
 
     fmt.Println("=== BFS Graph Search ===")

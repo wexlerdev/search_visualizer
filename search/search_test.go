@@ -23,7 +23,7 @@ func TestBFSFindsShortestPath(t * testing.T) {
     problem := &problems.GraphProblem{
         Initial: problems.GraphState{Label: "A"},
         Goal:    problems.GraphState{Label: "E"},
-        Edges:   edges,
+        Edges:   problems.NewUnweightedGraph(edges),
     }
 
     result := search.GraphSearch(problem, search.NewQueueFrontier())
@@ -56,7 +56,7 @@ func TestBFSChoosesShortestOfTwoPaths(t *testing.T) {
     problem := &problems.GraphProblem{
         Initial: problems.GraphState{Label: "A"},
         Goal:    problems.GraphState{Label: "G"},
-        Edges:   edges,
+        Edges:   problems.NewUnweightedGraph(edges),
     }
 
     result := search.GraphSearch(problem, search.NewQueueFrontier())
@@ -82,7 +82,7 @@ func TestDFSFindsAPath(t *testing.T) {
     problem := &problems.GraphProblem{
         Initial: problems.GraphState{Label: "A"},
         Goal:    problems.GraphState{Label: "E"},
-        Edges:   edges,
+        Edges:   problems.NewUnweightedGraph(edges),
     }
 	result := search.GraphSearch(problem, search.NewStackFrontier())
     if result == nil {
@@ -110,7 +110,7 @@ func TestNoSolutionReturnsNil(t *testing.T) {
     problem := &problems.GraphProblem{
         Initial: problems.GraphState{Label: "A"},
         Goal:    problems.GraphState{Label: "E"},
-        Edges:   edges,
+        Edges:   problems.NewUnweightedGraph(edges),
     }
 
     result := search.GraphSearch(problem, search.NewQueueFrontier())
@@ -130,7 +130,7 @@ func TestGraphSearchHandlesCycle(t *testing.T) {
     problem := &problems.GraphProblem{
         Initial: problems.GraphState{Label: "A"},
         Goal:    problems.GraphState{Label: "Z"}, // unreachable
-        Edges:   edges,
+        Edges:   problems.NewUnweightedGraph(edges),
     }
 
     result := search.GraphSearch(problem, search.NewQueueFrontier())
@@ -149,7 +149,7 @@ func TestGoalIsStartState(t *testing.T) {
     problem := &problems.GraphProblem{
         Initial: problems.GraphState{Label: "A"},
         Goal:    problems.GraphState{Label: "A"},
-        Edges:   edges,
+        Edges:   problems.NewUnweightedGraph(edges),
     }
 
     result := search.GraphSearch(problem, search.NewQueueFrontier())
@@ -200,6 +200,29 @@ func TestStackFrontierLIFO(t *testing.T) {
 
     if got1.State.Key() != "B" || got2.State.Key() != "A" {
         t.Errorf("StackFrontier is not LIFO, got order %v then %v", got1.State.Key(), got2.State.Key())
+    }
+}
+
+//should be a min heap on path cost
+func TestPriorityQueueFrontier(t *testing.T) {
+    f := search.NewPriorityQueueFrontier()
+
+    n1 := &search.Node{State: problems.GraphState{Label: "A"}, PathCost: 10}
+    n2 := &search.Node{State: problems.GraphState{Label: "B"}, PathCost: 5}
+    n3 := &search.Node{State: problems.GraphState{Label: "C"}, PathCost: 7}
+
+    f.Add(n1)
+    f.Add(n2)
+    f.Add(n3)
+
+    got := []string{}
+    for !f.IsEmpty() {
+        got = append(got, f.Remove().State.Key())
+    }
+
+    want := []string{"B", "C", "A"}
+    if !reflect.DeepEqual(got, want) {
+        t.Errorf("expected removal order %v, got %v", want, got)
     }
 }
 

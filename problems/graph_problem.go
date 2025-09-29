@@ -5,6 +5,11 @@ import (
 	"fmt"
 )
 
+type Edge struct {
+    To   string
+    Cost int
+}
+
 type GraphState struct {
 	Label string
 } 
@@ -21,7 +26,7 @@ func (s GraphState) Stringify() string {
 type GraphProblem struct {
 	Initial			search.State
 	Goal			search.State
-	Edges			map[string][]string
+	Edges			map[string][]Edge
 }
 
 //Initial State returns starting node
@@ -42,8 +47,12 @@ func (gp * GraphProblem) Actions(state search.State) []string {
 	if !ok {
 		panic(fmt.Sprintf("expected GraphState, got %T", state))
 	}
-	return gp.Edges[gs.Label]
-		
+	edges := gp.Edges[gs.Label]
+	actions := make([]string, len(edges))
+	for i, e := range edges {
+		actions[i] = e.To
+	}
+	return actions
 }
 
 func (gp * GraphProblem) Result(state search.State, action string)	search.State {
@@ -55,5 +64,27 @@ func (gp * GraphProblem) Result(state search.State, action string)	search.State 
 }
 
 func (gp * GraphProblem) StepCost(state1 search.State, action string, state2 search.State) int {
+	from := state1.(GraphState).Label
+	for _, e := range gp.Edges[from] {
+		if e.To == action {
+			return e.Cost
+		}
+	}
+	//if edge not found
+	fmt.Println("EDGE NOT FOUND")
 	return 1
+}
+
+
+
+// NewUnweightedGraph converts a map[string][]string into a weighted map with all costs = 1.
+// This lets BFS/DFS tests continue using simple input.
+func NewUnweightedGraph(edges map[string][]string) map[string][]Edge {
+    out := make(map[string][]Edge)
+    for src, dests := range edges {
+        for _, d := range dests {
+            out[src] = append(out[src], Edge{To: d, Cost: 1})
+        }
+    }
+    return out
 }
