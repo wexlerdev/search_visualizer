@@ -22,10 +22,10 @@ func (p * Node) MakeChildNode(problem Problem, action string) *Node {
 }
 
 //returns path from current node to root
-func (n *Node) Path() []State {
-	path := []State{}
+func (n *Node) Path() []string {
+	path := []string{}
 	for current := n; current != nil; current = current.Parent {
-		path = append([]State{current.State}, path...)
+		path = append([]string{current.State.Stringify()}, path...)
 	}
 	return path
 }
